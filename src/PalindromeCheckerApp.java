@@ -2,62 +2,66 @@ public class PalindromeCheckerApp {
     public static void main(String[] args) {
 
         // Step 1: Store the hardcoded string to be checked
-        String word = "civic";
+        String word = "deified";
 
-        // Step 2: Declare a Queue and a Stack — both holding Character objects
+        // Step 2: Declare a Deque of Character objects
+        // ArrayDeque is the recommended implementation — faster than LinkedList
+        // for stack/queue operations and has no capacity restrictions.
         //
-        // Queue (FIFO):
-        //   LinkedList implements the Queue interface in Java.
-        //   offer() adds to the TAIL; poll() removes from the HEAD.
-        //   → Elements come out in the SAME order they went in.
-        //
-        // Stack (LIFO):
-        //   Java's Stack class (extends Vector).
-        //   push() adds to the TOP; pop() removes from the TOP.
-        //   → Elements come out in the REVERSE order they went in.
-        Queue<Character> queue = new LinkedList<>();
-        Stack<Character> stack = new Stack<>();
+        // Deque supports:
+        //   addFirst()    / addLast()     — insert at front or rear
+        //   removeFirst() / removeLast()  — remove from front or rear
+        //   peekFirst()   / peekLast()    — inspect without removing
+        Deque<Character> deque = new ArrayDeque<>();
 
-        // Step 3: Enqueue AND push every character in a single pass
-        // Both structures receive the exact same characters
-        // in the exact same left-to-right order.
-        //
-        // Loading "civic":
-        //   Queue (front→back): [ c, i, v, i, c ]
-        //   Stack (bottom→top): [ c, i, v, i, c ]  ← 'c' on top
+        // Step 3: Insert every character at the REAR of the Deque
+        // Inserting left-to-right via addLast() preserves original order:
+        //   FRONT [ d, e, i, f, i, e, d ] REAR
         System.out.println("Word : \"" + word + "\"");
-        System.out.println("\n--- LOAD phase (Enqueue + Push) ---");
+        System.out.println("\n--- INSERT phase (addLast) ---");
 
         for (int i = 0; i < word.length(); i++) {
             char c = word.charAt(i);
-            queue.offer(c);   // Enqueue  → added to tail of Queue
-            stack.push(c);    // Push     → added to top of Stack
-            System.out.println("Char '" + c + "'  →  Queue: " + queue + "  |  Stack: " + stack);
+            deque.addLast(c);
+            System.out.println("addLast('" + c + "')  →  Deque: " + deque);
         }
 
-        // Step 4: Dequeue vs Pop — side-by-side comparison
+        // Step 4: Remove from FRONT and REAR simultaneously and compare
         //
-        // Queue.poll()  removes from the FRONT  → FIFO → original order
-        // Stack.pop()   removes from the TOP    → LIFO → reversed order
+        // removeFirst() → takes from the FRONT (original first characters)
+        // removeLast()  → takes from the REAR  (original last characters)
         //
-        // For a palindrome, every (dequeued, popped) pair must match.
-        System.out.println("\n--- COMPARE phase (Dequeue vs Pop) ---");
-        System.out.printf("%-6s %-15s %-15s %-10s%n",
-                "Step", "Queue(FIFO)", "Stack(LIFO)", "Match?");
-        System.out.println("----------------------------------------------");
+        // For a palindrome, every (front, rear) pair must match.
+        // When an odd-length string is checked, the final single
+        // middle character does not need comparison — loop ends
+        // when deque.size() <= 1.
+        System.out.println("\n--- COMPARE phase (removeFirst vs removeLast) ---");
+        System.out.printf("%-6s %-20s %-20s %-10s%n",
+                "Step", "Front (removeFirst)", "Rear (removeLast)", "Match?");
+        System.out.println("----------------------------------------------------------");
 
         boolean isPalindrome = true;
         int step = 1;
 
-        while (!queue.isEmpty()) {
-            char fromQueue = queue.poll();  // FIFO  — comes out in original order
-            char fromStack = stack.pop();   // LIFO  — comes out in reversed order
+        while (deque.size() > 1) {
+            char front = deque.removeFirst();  // FRONT — leftmost remaining
+            char rear  = deque.removeLast();   // REAR  — rightmost remaining
 
-            boolean match = (fromQueue == fromStack);
-            if (!match) isPalindrome = false;
+            boolean match = (front == rear);
+            if (!match) {
+                isPalindrome = false;
+            }
 
-            System.out.printf("  %-4d  Dequeue → '%c'     Pop → '%c'        %s%n",
-                    step++, fromQueue, fromStack, match ? "✔" : "✘  MISMATCH");
+            System.out.printf("  %-4d  removeFirst → '%c'       removeLast → '%c'      %s%n",
+                    step++, front, rear, match ? "✔" : "✘  MISMATCH");
+
+            if (!isPalindrome) break;  // Early exit on first mismatch
+        }
+
+        // Handle the middle character for odd-length strings
+        if (!deque.isEmpty() && deque.size() == 1) {
+            System.out.printf("  %-4d  Middle char '%c' — no comparison needed (odd length)%n",
+                    step, deque.removeFirst());
         }
 
         // Step 5: Display the final result
@@ -66,10 +70,10 @@ public class PalindromeCheckerApp {
 
         if (isPalindrome) {
             System.out.println("Result   : \"" + word + "\" IS a palindrome.");
-            System.out.println("Reason   : Every Queue(FIFO) character matched its Stack(LIFO) counterpart.");
+            System.out.println("Reason   : Every front/rear pair matched until the Deque was empty.");
         } else {
             System.out.println("Result   : \"" + word + "\" is NOT a palindrome.");
-            System.out.println("Reason   : At least one Queue(FIFO) character did not match its Stack(LIFO) counterpart.");
+            System.out.println("Reason   : A front/rear mismatch was detected — early exit triggered.");
         }
 
         // Step 6: Program exits
