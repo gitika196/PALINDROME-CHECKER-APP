@@ -1,173 +1,70 @@
 public class PalindromeCheckerApp {
-    public static void main(string args[])
-    public class UseCase8PalindromeCheckerApp {
+
+    public class UseCase9PalindromeCheckerApp {
 
         // =====================================================
-        // INNER CLASS — Node
-        // Represents a single element in the singly linked list.
-        // Each node holds one character and a reference to the
-        // next node. The last node's 'next' reference is null.
-        // =====================================================
-        static class Node {
-            char data;   // Character stored in this node
-            Node next;   // Reference (pointer) to the next node
-
-            Node(char data) {
-                this.data = data;
-                this.next = null;  // New node points to nothing by default
-            }
-        }
-
-        // =====================================================
-        // INNER CLASS — SinglyLinkedList
-        // Manages the chain of Node objects.
-        // =====================================================
-        static class SinglyLinkedList {
-            Node head;  // Reference to the first node in the list
-
-            SinglyLinkedList() {
-                this.head = null;
-            }
-
-            /**
-             * Appends a new node at the tail of the list.
-             * Traverses to the end and links the new node.
-             */
-            void append(char data) {
-                Node newNode = new Node(data);
-                if (head == null) {
-                    head = newNode;
-                    return;
-                }
-                Node current = head;
-                while (current.next != null) {
-                    current = current.next;
-                }
-                current.next = newNode;
-            }
-
-            /**
-             * Returns a readable string representation of the list.
-             * Format: head → n1 → n2 → ... → null
-             */
-            String display() {
-                StringBuilder sb = new StringBuilder("head");
-                Node current = head;
-                while (current != null) {
-                    sb.append(" → ").append(current.data);
-                    current = current.next;
-                }
-                sb.append(" → null");
-                return sb.toString();
-            }
-        }
-
-        // =====================================================
-        // PHASE 1 — Build the linked list from a String
-        // =====================================================
-        static SinglyLinkedList buildList(String word) {
-            SinglyLinkedList list = new SinglyLinkedList();
-            for (int i = 0; i < word.length(); i++) {
-                list.append(word.charAt(i));
-            }
-            return list;
-        }
-
-        // =====================================================
-        // PHASE 2 — Find the middle using Fast & Slow Pointers
+        // RECURSIVE METHOD — isPalindrome
         //
-        // Slow pointer moves 1 step at a time.
-        // Fast pointer moves 2 steps at a time.
-        // When fast reaches the end, slow is at the middle.
+        // Parameters:
+        //   word  — the string being checked
+        //   start — current left  index (moves rightward each call)
+        //   end   — current right index (moves leftward  each call)
+        //   depth — call depth, used purely for trace indentation
         //
-        // For even length "abba" (4 nodes):
-        //   Start : slow=a, fast=a
-        //   Step 1: slow=b, fast=b  (fast.next.next=null → stop)
-        //   Result: slow points to 2nd node → second half starts at slow.next
-        //
-        // For odd length "civic" (5 nodes):
-        //   Start : slow=c, fast=c
-        //   Step 1: slow=i, fast=v
-        //   Step 2: slow=v, fast=c  (fast.next=null → stop)
-        //   Result: slow points to middle 'v' → second half starts at slow.next
+        // Returns:
+        //   true  if all compared character pairs match
+        //   false as soon as any mismatch is found
         // =====================================================
-        static Node findMiddle(Node head) {
-            Node slow = head;
-            Node fast = head;
+        static boolean isPalindrome(String word, int start, int end, int depth) {
 
-            System.out.println("\n--- PHASE 2: Fast & Slow Pointer (Finding Middle) ---");
+            String indent = "  ".repeat(depth);  // Visual indentation per depth level
 
-            while (fast.next != null && fast.next.next != null) {
-                System.out.println("  slow → '" + slow.data + "'  |  fast → '" + fast.data + "'");
-                slow = slow.next;        // 1 step
-                fast = fast.next.next;   // 2 steps
-            }
-            System.out.println("  slow → '" + slow.data + "'  |  fast → '" + fast.data + "'  (fast reached end)");
-            System.out.println("  Middle node : '" + slow.data + "'");
+            System.out.println(indent + "┌─ CALL  depth=" + depth
+                    + "  start=" + start + "('" + word.charAt(start) + "')"
+                    + "  end=" + end + "('" + word.charAt(end) + "')");
 
-            return slow;  // slow is now at the midpoint
-        }
-
-        // =====================================================
-        // PHASE 3 — Reverse the second half in-place
-        //
-        // Uses three pointers: prev, current, next
-        // On each step, current.next is redirected to prev,
-        // effectively reversing the chain link by link.
-        //
-        // Reversing  i → e → d → null
-        //   Step 1: prev=null, cur=i  →  i → null   |  prev=i, cur=e
-        //   Step 2: prev=i,    cur=e  →  e → i       |  prev=e, cur=d
-        //   Step 3: prev=e,    cur=d  →  d → e → i   |  prev=d, cur=null
-        //   Result: new head = d
-        // =====================================================
-        static Node reverseList(Node head) {
-            Node prev    = null;
-            Node current = head;
-            Node next;
-
-            System.out.println("\n--- PHASE 3: In-Place Reversal of Second Half ---");
-
-            while (current != null) {
-                next         = current.next;  // Save next before overwriting
-                current.next = prev;          // Reverse the link
-                prev         = current;       // Advance prev
-                current      = next;          // Advance current
-                System.out.println("  Reversed node '" + prev.data + "'  →  "
-                        + "new chain head: '" + prev.data + "'");
+            // ── BASE CONDITION ────────────────────────────────────────────
+            // When start >= end, all outer character pairs have matched.
+            // An even-length string : start == end + 1 (pointers crossed)
+            // An odd-length string  : start == end     (only middle remains)
+            // In both cases, no further comparison is needed → return true.
+            // ──────────────────────────────────────────────────────────────
+            if (start >= end) {
+                System.out.println(indent + "│  BASE CONDITION reached (start >= end) → return true");
+                System.out.println(indent + "└─ RETURN true  ↑ unwinding");
+                return true;
             }
 
-            return prev;  // prev is now the head of the reversed list
-        }
-
-        // =====================================================
-        // PHASE 4 — Compare first half and reversed second half
-        // =====================================================
-        static boolean compareLists(Node firstHalf, Node secondHalfReversed) {
-            Node p1 = firstHalf;
-            Node p2 = secondHalfReversed;
-            int  step = 1;
-
-            System.out.println("\n--- PHASE 4: Comparing First Half vs Reversed Second Half ---");
-            System.out.printf("%-6s %-20s %-20s %-10s%n",
-                    "Step", "First Half", "Second Half (rev)", "Match?");
-            System.out.println("----------------------------------------------------------");
-
-            boolean isPalindrome = true;
-
-            while (p1 != null && p2 != null) {
-                boolean match = (p1.data == p2.data);
-                System.out.printf("  %-4d  p1 → '%c'              p2 → '%c'              %s%n",
-                        step++, p1.data, p2.data, match ? "✔" : "✘  MISMATCH");
-                if (!match) {
-                    isPalindrome = false;
-                    break;
-                }
-                p1 = p1.next;
-                p2 = p2.next;
+            // ── MISMATCH CHECK ────────────────────────────────────────────
+            // If the characters at the current start and end positions differ,
+            // the string cannot be a palindrome — stop immediately.
+            // ──────────────────────────────────────────────────────────────
+            if (word.charAt(start) != word.charAt(end)) {
+                System.out.println(indent + "│  MISMATCH: '"
+                        + word.charAt(start) + "' ≠ '" + word.charAt(end)
+                        + "' → return false");
+                System.out.println(indent + "└─ RETURN false  ↑ unwinding");
+                return false;
             }
 
-            return isPalindrome;
+            // ── MATCH — RECURSE ───────────────────────────────────────────
+            // Current pair matches. Delegate the rest to a recursive call
+            // with a smaller window: start+1 and end-1 move inward.
+            // This call is SUSPENDED on the call stack until the inner
+            // recursive call returns.
+            // ──────────────────────────────────────────────────────────────
+            System.out.println(indent + "│  MATCH: '"
+                    + word.charAt(start) + "' == '" + word.charAt(end)
+                    + "' → recurse inward");
+
+            boolean result = isPalindrome(word, start + 1, end - 1, depth + 1);
+
+            // ── UNWIND ────────────────────────────────────────────────────
+            // Execution resumes here after the inner call returns.
+            // We simply propagate whatever the inner call decided.
+            // ──────────────────────────────────────────────────────────────
+            System.out.println(indent + "└─ RETURN " + result + "  ↑ unwinding");
+            return result;
         }
 
         // =====================================================
@@ -176,55 +73,53 @@ public class PalindromeCheckerApp {
         public static void main(String[] args) {
 
             // Step 1: Hardcoded string to validate
-            String word = "deified";
+            String word = "rotator";
 
             System.out.println("Word : \"" + word + "\"");
+            System.out.println("Length : " + word.length());
+            System.out.println("\n--- CALL STACK TRACE (build-up → base → unwind) ---\n");
 
-            // Phase 1: Build the linked list
-            System.out.println("\n--- PHASE 1: Building Singly Linked List ---");
-            SinglyLinkedList list = buildList(word);
-            System.out.println("  " + list.display());
+            // Step 2: Initiate recursion from the outermost indices
+            // start = 0           (first character)
+            // end   = length - 1  (last  character)
+            // depth = 0           (top-level call — no indent)
+            boolean isPalindrome = isPalindrome(word, 0, word.length() - 1, 0);
 
-            // Phase 2: Find the middle node using fast & slow pointers
-            Node middle = findMiddle(list.head);
+            // Step 3: Display the final result
+            System.out.println("\n--- CALL STACK SUMMARY ---");
+            System.out.printf("%-12s %-10s %-10s %-15s%n",
+                    "Depth", "start", "end", "Pair compared");
+            System.out.println("-------------------------------------------");
 
-            // Phase 3: Reverse the second half in-place
-            // Sever the list at the middle — first half ends at middle
-            // Second half begins at middle.next
-            Node secondHalfHead = middle.next;
-            middle.next = null;  // Disconnect first half from second half
+            // Reconstruct the summary table for clarity
+            int maxDepth = word.length() / 2;
+            for (int d = 0; d <= maxDepth; d++) {
+                int s = d;
+                int e = word.length() - 1 - d;
+                if (s > e) {
+                    System.out.printf("  %-10d %-10s %-10s %-15s%n",
+                            d, s, e, "BASE (s >= e)");
+                } else if (s == e) {
+                    System.out.printf("  %-10d %-10d %-10d %-15s%n",
+                            d, s, e, "BASE (middle '" + word.charAt(s) + "')");
+                } else {
+                    System.out.printf("  %-10d %-10d %-10d '%c' == '%c'  %s%n",
+                            d, s, e, word.charAt(s), word.charAt(e),
+                            word.charAt(s) == word.charAt(e) ? "✔" : "✘");
+                }
+            }
 
-            System.out.println("  Second half before reversal : ");
-            Node temp = secondHalfHead;
-            StringBuilder sb = new StringBuilder("  head");
-            while (temp != null) { sb.append(" → ").append(temp.data); temp = temp.next; }
-            sb.append(" → null");
-            System.out.println(sb);
-
-            Node reversedSecondHalf = reverseList(secondHalfHead);
-
-            System.out.println("  Second half after  reversal : ");
-            Node temp2 = reversedSecondHalf;
-            StringBuilder sb2 = new StringBuilder("  head");
-            while (temp2 != null) { sb2.append(" → ").append(temp2.data); temp2 = temp2.next; }
-            sb2.append(" → null");
-            System.out.println(sb2);
-
-            // Phase 4: Compare both halves
-            boolean isPalindrome = compareLists(list.head, reversedSecondHalf);
-
-            // Step 5: Display final result
             System.out.println("\n--- RESULT ---");
             System.out.println("Original : " + word);
 
             if (isPalindrome) {
                 System.out.println("Result   : \"" + word + "\" IS a palindrome.");
-                System.out.println("Reason   : First half and reversed second half matched completely.");
+                System.out.println("Reason   : All recursive calls returned true — call stack unwound cleanly.");
             } else {
                 System.out.println("Result   : \"" + word + "\" is NOT a palindrome.");
-                System.out.println("Reason   : A node mismatch was detected between the two halves.");
+                System.out.println("Reason   : A mismatch caused early termination during stack build-up.");
             }
 
-            // Step 6: Program exits
+            // Step 4: Program exits
         }
-}
+}}
