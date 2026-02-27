@@ -1,37 +1,30 @@
 public class PalindromeCheckerApp {
-    public static void main(String[] args) {
 
-        String word = "level";
+        String word = "noon";
 
-        char[] chars = word.toCharArray();
+        Stack<Character> stack = new Stack<>();
 
-        int left  = 0;
-        int right = chars.length - 1;
-
-        boolean isPalindrome = true;
-
-        while (left < right) {
-
-            if (chars[left] != chars[right]) {
-                isPalindrome = false;
-                break;
-            }
-
-            left++;
-            right--;
+        System.out.println("--- PUSH phase ---");
+        for (int i = 0; i < word.length(); i++) {
+            char c = word.charAt(i);
+            stack.push(c);
+            System.out.println("Pushed  '" + c + "'  →  Stack: " + stack);
         }
 
-        // Step 5: Display the result
-        System.out.println("Word     : " + word);
-        System.out.print  ("char[]   : [ ");
-        for (int i = 0; i < chars.length; i++) {
-            System.out.print(chars[i]);
-            if (i < chars.length - 1) System.out.print(", ");
+        System.out.println("\n--- POP phase ---");
+        String reversed = "";
+        while (!stack.isEmpty()) {
+            char popped = stack.pop();
+            reversed = reversed + popped;
+            System.out.println("Popped  '" + popped + "'  →  Reversed so far: \"" + reversed + "\"");
         }
-        System.out.println(" ]");
 
-        System.out.println("Pointers : left starts at index 0, right starts at index " + (chars.length - 1));
-        System.out.println("Comparisons needed : " + (chars.length / 2) + " (N/2 = " + chars.length + "/2)");
+        boolean isPalindrome = word.equals(reversed);
+
+        // Step 6: Display the final result
+        System.out.println("\n--- RESULT ---");
+        System.out.println("Original : " + word);
+        System.out.println("Reversed : " + reversed);
 
         if (isPalindrome) {
             System.out.println("Result   : \"" + word + "\" IS a palindrome.");
